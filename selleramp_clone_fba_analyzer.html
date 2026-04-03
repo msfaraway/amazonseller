@@ -1,0 +1,407 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{padding:1rem 0}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.logo{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.logo span{color:#1D9E75}
+.search-bar{display:flex;gap:8px;margin-bottom:1.25rem}
+.search-bar input{flex:1}
+.search-bar button{white-space:nowrap}
+.verdict-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.25rem}
+.verdict-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem 1rem;text-align:center}
+.verdict-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.verdict-value{font-size:15px;font-weight:500}
+.verdict-value.yes{color:var(--color-text-success)}
+.verdict-value.no{color:var(--color-text-danger)}
+.verdict-value.warn{color:var(--color-text-warning)}
+.section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.875rem}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem}
+.product-header{display:flex;gap:12px;margin-bottom:1rem}
+.product-img{width:60px;height:60px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.product-info h2{font-size:15px;font-weight:500;line-height:1.4;color:var(--color-text-primary);margin-bottom:4px}
+.product-info p{font-size:13px;color:var(--color-text-secondary)}
+.asin-badge{display:inline-block;font-size:11px;font-family:var(--font-mono);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:2px 8px;color:var(--color-text-secondary);margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.625rem .875rem}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:2px}
+.stat-value{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+.profit-calc{display:flex;flex-direction:column;gap:8px}
+.calc-row{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.calc-row label{color:var(--color-text-secondary)}
+.calc-row input{width:90px;text-align:right}
+.calc-row.total{border-top:0.5px solid var(--color-border-tertiary);padding-top:8px;margin-top:4px;font-weight:500}
+.calc-row.total span{font-size:18px}
+.calc-row.profit-green span{color:var(--color-text-success)}
+.calc-row.profit-red span{color:var(--color-text-danger)}
+.flags-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.flag{display:flex;align-items:center;gap:8px;font-size:13px;padding:.5rem .75rem;border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.flag .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.green{background:#1D9E75}
+.dot.red{background:#E24B4A}
+.dot.amber{background:#BA7517}
+.bsr-chart-wrap{height:120px;position:relative;margin-top:.5rem}
+.tab-bar{display:flex;gap:4px;margin-bottom:.875rem}
+.tab{font-size:13px;padding:6px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-secondary);background:transparent}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.offers-table{width:100%;font-size:13px;border-collapse:collapse}
+.offers-table th{text-align:left;font-weight:500;font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;padding-bottom:6px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.offers-table td{padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.offers-table td:last-child,.offers-table th:last-child{text-align:right}
+.badge{font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md);font-weight:500}
+.badge.fba{background:#E1F5EE;color:#0F6E56}
+.badge.fbm{background:#E6F1FB;color:#185FA5}
+.badge.bb{background:#FAEEDA;color:#633806}
+.history-list{display:flex;flex-direction:column;gap:6px}
+.history-item{display:flex;align-items:center;gap:10px;padding:.5rem .75rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);cursor:pointer;font-size:13px}
+.history-item:hover{background:var(--color-background-tertiary)}
+.history-icon{font-size:16px}
+.history-name{flex:1;color:var(--color-text-primary);font-weight:500}
+.history-roi{font-size:12px;font-weight:500}
+.history-roi.pos{color:var(--color-text-success)}
+.history-roi.neg{color:var(--color-text-danger)}
+.maxcost-highlight{font-size:22px;font-weight:500;color:var(--color-text-success);margin-top:4px}
+.empty-state{text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:14px}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">Seller<span>Snap</span></div>
+    <div style="display:flex;gap:6px">
+      <button onclick="showTab('history')" style="font-size:12px;padding:5px 10px">History</button>
+      <button onclick="showTab('settings')" style="font-size:12px;padding:5px 10px">Settings</button>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search product name, ASIN, or UPC…" value="Ninja BL610 Professional 72 Oz Blender" />
+    <button onclick="analyzeProduct()">Analyze ↗</button>
+  </div>
+
+  <div id="mainView">
+    <div id="verdictBar" class="verdict-bar">
+      <div class="verdict-card">
+        <div class="verdict-label">Can I sell it?</div>
+        <div class="verdict-value yes" id="v1">✓ Yes</div>
+      </div>
+      <div class="verdict-card">
+        <div class="verdict-label">Does it sell?</div>
+        <div class="verdict-value yes" id="v2">✓ Strong</div>
+      </div>
+      <div class="verdict-card">
+        <div class="verdict-label">Is it profitable?</div>
+        <div class="verdict-value yes" id="v3">✓ 31% ROI</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="product-header">
+        <div class="product-img">⚡</div>
+        <div class="product-info">
+          <h2 id="productTitle">Ninja BL610 Professional 72 Oz Blender with Total Crushing Technology</h2>
+          <p id="productCat">Kitchen & Dining › Blenders</p>
+          <div class="asin-badge" id="productAsin">B00NGV4506</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">BSR</div>
+          <div class="stat-value" id="statBSR">#312</div>
+          <div class="stat-sub">Kitchen (avg #440 / 90d)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Est. sales / mo</div>
+          <div class="stat-value" id="statSales">~1,240</div>
+          <div class="stat-sub">Based on BSR + category</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Buy Box price</div>
+          <div class="stat-value" id="statBB">$89.97</div>
+          <div class="stat-sub">FBA — Amazon</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">FBA sellers</div>
+          <div class="stat-value" id="statSellers">7</div>
+          <div class="stat-sub">3 FBM • 4 FBA</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Profit calculator</div>
+      <div class="profit-calc">
+        <div class="calc-row">
+          <label>Sale price</label>
+          <input type="number" id="salePrice" value="89.97" step="0.01" oninput="recalc()" />
+        </div>
+        <div class="calc-row">
+          <label>Your cost (buy price)</label>
+          <input type="number" id="buyCost" value="42.00" step="0.01" oninput="recalc()" />
+        </div>
+        <div class="calc-row">
+          <label>Inbound shipping</label>
+          <input type="number" id="shipping" value="3.50" step="0.01" oninput="recalc()" />
+        </div>
+        <div class="calc-row" style="font-size:13px;color:var(--color-text-tertiary)">
+          <label>Amazon referral fee (~15%)</label>
+          <span id="refFee">-$13.50</span>
+        </div>
+        <div class="calc-row" style="font-size:13px;color:var(--color-text-tertiary)">
+          <label>FBA fulfillment fee</label>
+          <span id="fbaFee">-$6.22</span>
+        </div>
+        <div class="calc-row total" id="profitRow">
+          <label>Net profit</label>
+          <span id="netProfit">$24.75</span>
+        </div>
+        <div class="calc-row" style="font-size:13px">
+          <label style="color:var(--color-text-secondary)">ROI</label>
+          <span id="roiVal" style="font-weight:500;color:var(--color-text-success)">54.9%</span>
+        </div>
+        <div class="calc-row" style="font-size:13px">
+          <label style="color:var(--color-text-secondary)">Margin</label>
+          <span id="marginVal" style="font-weight:500">27.5%</span>
+        </div>
+        <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:8px;margin-top:4px">
+          <div style="font-size:12px;color:var(--color-text-secondary)">Max cost to hit 30% ROI target</div>
+          <div class="maxcost-highlight" id="maxCost">$44.11</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Listing flags</div>
+      <div class="flags-grid" id="flagsGrid">
+        <div class="flag"><div class="dot green"></div>Eligible to sell</div>
+        <div class="flag"><div class="dot green"></div>Not hazmat</div>
+        <div class="flag"><div class="dot green"></div>Not meltable</div>
+        <div class="flag"><div class="dot green"></div>No IP alerts</div>
+        <div class="flag"><div class="dot green"></div>Not private label</div>
+        <div class="flag"><div class="dot amber"></div>Has variations</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Competing offers</div>
+      <table class="offers-table">
+        <thead>
+          <tr>
+            <th>Seller</th><th>Type</th><th>Condition</th><th>Price</th>
+          </tr>
+        </thead>
+        <tbody id="offersBody">
+          <tr><td>Amazon</td><td><span class="badge fba">FBA</span></td><td>New</td><td>$89.97 <span class="badge bb">BB</span></td></tr>
+          <tr><td>Top_Deals_Store</td><td><span class="badge fba">FBA</span></td><td>New</td><td>$91.50</td></tr>
+          <tr><td>ShopDirect</td><td><span class="badge fba">FBA</span></td><td>New</td><td>$93.00</td></tr>
+          <tr><td>BargainHub</td><td><span class="badge fbm">FBM</span></td><td>New</td><td>$87.99</td></tr>
+          <tr><td>You</td><td><span class="badge fba">FBA</span></td><td>New</td><td>$89.97</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">BSR history (90d)</div>
+      <div class="bsr-chart-wrap"><canvas id="bsrChart"></canvas></div>
+    </div>
+  </div>
+
+  <div id="historyView" style="display:none">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:.75rem">Recent analyses</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <div id="settingsView" style="display:none">
+    <div class="section">
+      <div class="section-title">Your goals</div>
+      <div class="profit-calc">
+        <div class="calc-row">
+          <label>Min ROI target (%)</label>
+          <input type="number" id="settingROI" value="30" oninput="recalc()" />
+        </div>
+        <div class="calc-row">
+          <label>Min net profit ($)</label>
+          <input type="number" id="settingMinProfit" value="3.00" step="0.01" />
+        </div>
+        <div class="calc-row">
+          <label>FBA inbound rate ($/lb)</label>
+          <input type="number" id="settingShipRate" value="0.45" step="0.01" />
+        </div>
+        <div class="calc-row">
+          <label>Tax rate (%)</label>
+          <input type="number" id="settingTax" value="0" />
+        </div>
+        <div class="calc-row">
+          <label>Marketplace</label>
+          <select><option>US (amazon.com)</option><option>UK (amazon.co.uk)</option><option>CA (amazon.ca)</option><option>DE (amazon.de)</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const PRODUCTS = [
+  {
+    name:"Ninja BL610 Professional 72 Oz Blender with Total Crushing Technology",
+    icon:"⚡",cat:"Kitchen & Dining › Blenders",asin:"B00NGV4506",
+    bsr:312,sales:1240,bb:89.97,sellers:7,canSell:true,sells:true,
+    flags:["eligible","!hazmat","!meltable","!ip","!pl","variations"],
+    defaultCost:42.00,fbaFee:6.22
+  },
+  {
+    name:"Stanley Quencher H2.0 FlowState Tumbler 40 oz",
+    icon:"🥤",cat:"Sports & Outdoors › Drinkware",asin:"B09GYSQHBJ",
+    bsr:88,sales:3200,bb:45.00,sellers:22,canSell:true,sells:true,
+    flags:["eligible","!hazmat","!meltable","ip-check","!pl","!variations"],
+    defaultCost:18.50,fbaFee:4.99
+  },
+  {
+    name:"HairBond Shaper Professional Hair Wax",
+    icon:"💈",cat:"Beauty › Hair Styling",asin:"B07BFXQJZP",
+    bsr:2104,sales:310,bb:19.99,sellers:3,canSell:false,sells:true,
+    flags:["!eligible","hazmat","!meltable","!ip","!pl","!variations"],
+    defaultCost:8.00,fbaFee:3.22
+  }
+];
+
+let currentProduct = PRODUCTS[0];
+let history = [
+  {name:"Instant Pot Duo 7-in-1",roi:28.3,profit:8.12,pos:true},
+  {name:"LEGO Classic Medium Creative Brick Box",roi:-4.1,profit:-1.80,pos:false},
+  {name:"Burt's Bees Baby Bee Lotion",roi:41.2,profit:5.40,pos:true}
+];
+
+let bsrChart = null;
+
+function recalc(){
+  const sale = parseFloat(document.getElementById('salePrice').value)||0;
+  const cost = parseFloat(document.getElementById('buyCost').value)||0;
+  const ship = parseFloat(document.getElementById('shipping').value)||0;
+  const roiTarget = parseFloat(document.getElementById('settingROI')?.value||'30');
+  const ref = sale * 0.15;
+  const fba = currentProduct.fbaFee;
+  const net = sale - ref - fba - cost - ship;
+  const totalIn = cost + ship;
+  const roi = totalIn > 0 ? (net/totalIn)*100 : 0;
+  const margin = sale > 0 ? (net/sale)*100 : 0;
+  const maxCost = (sale - ref - fba) / (1 + roiTarget/100);
+
+  document.getElementById('refFee').textContent = '-$'+ref.toFixed(2);
+  document.getElementById('fbaFee').textContent = '-$'+fba.toFixed(2);
+  document.getElementById('netProfit').textContent = (net>=0?'$':'-$')+Math.abs(net).toFixed(2);
+  document.getElementById('roiVal').textContent = roi.toFixed(1)+'%';
+  document.getElementById('marginVal').textContent = margin.toFixed(1)+'%';
+  document.getElementById('maxCost').textContent = '$'+Math.max(0,maxCost).toFixed(2);
+
+  const profRow = document.getElementById('profitRow');
+  const profSpan = document.getElementById('netProfit');
+  profSpan.style.color = net >= 0 ? 'var(--color-text-success)' : 'var(--color-text-danger)';
+  document.getElementById('roiVal').style.color = roi >= 30 ? 'var(--color-text-success)' : roi >= 0 ? 'var(--color-text-warning)' : 'var(--color-text-danger)';
+
+  const v3 = document.getElementById('v3');
+  if(roi >= 30){v3.className='verdict-value yes';v3.textContent='✓ '+roi.toFixed(0)+'% ROI';}
+  else if(roi >= 0){v3.className='verdict-value warn';v3.textContent='~ '+roi.toFixed(0)+'% ROI';}
+  else{v3.className='verdict-value no';v3.textContent='✗ '+roi.toFixed(0)+'% ROI';}
+}
+
+function loadProduct(p){
+  currentProduct = p;
+  document.getElementById('productTitle').textContent = p.name;
+  document.getElementById('productCat').textContent = p.cat;
+  document.getElementById('productAsin').textContent = p.asin;
+  document.getElementById('statBSR').textContent = '#'+p.bsr.toLocaleString();
+  document.getElementById('statSales').textContent = '~'+p.sales.toLocaleString();
+  document.getElementById('statBB').textContent = '$'+p.bb.toFixed(2);
+  document.getElementById('statSellers').textContent = p.sellers;
+  document.getElementById('buyCost').value = p.defaultCost.toFixed(2);
+  document.getElementById('salePrice').value = p.bb.toFixed(2);
+  document.getElementById('shipping').value = '3.50';
+  document.querySelector('.product-img').textContent = p.icon;
+
+  const v1 = document.getElementById('v1');
+  if(p.canSell){v1.className='verdict-value yes';v1.textContent='✓ Yes';}
+  else{v1.className='verdict-value no';v1.textContent='✗ Gated';}
+
+  const v2 = document.getElementById('v2');
+  if(p.bsr < 500){v2.className='verdict-value yes';v2.textContent='✓ Strong';}
+  else if(p.bsr < 5000){v2.className='verdict-value yes';v2.textContent='✓ Good';}
+  else{v2.className='verdict-value warn';v2.textContent='~ Slow';}
+
+  const LABELS = {
+    'eligible':'Eligible to sell','!eligible':'NOT eligible','hazmat':'⚠ Hazmat','!hazmat':'Not hazmat',
+    'meltable':'⚠ Meltable','!meltable':'Not meltable','ip-check':'⚠ IP check','!ip':'No IP alerts',
+    '!pl':'Not private label','pl':'Private label','variations':'Has variations','!variations':'No variations'
+  };
+  const DOT = {
+    'eligible':'green','!eligible':'red','hazmat':'red','!hazmat':'green',
+    'meltable':'amber','!meltable':'green','ip-check':'amber','!ip':'green',
+    '!pl':'green','pl':'red','variations':'amber','!variations':'green'
+  };
+  const fg = document.getElementById('flagsGrid');
+  fg.innerHTML = p.flags.map(f=>`<div class="flag"><div class="dot ${DOT[f]||'green'}"></div>${LABELS[f]||f}</div>`).join('');
+
+  recalc();
+  renderBSRChart(p);
+}
+
+function renderBSRChart(p){
+  const labels = [];
+  const data = [];
+  for(let i=89;i>=0;i-=9){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    labels.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+    const noise = (Math.random()-0.5)*0.3;
+    data.push(Math.max(50,Math.round(p.bsr*(1+noise))));
+  }
+  const ctx = document.getElementById('bsrChart').getContext('2d');
+  if(bsrChart) bsrChart.destroy();
+  bsrChart = new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{
+      label:'BSR',data,
+      borderColor:'#1D9E75',borderWidth:2,pointRadius:0,tension:0.4,
+      fill:true,backgroundColor:'rgba(29,158,117,0.08)'
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:10},color:'#888',maxTicksLimit:5},grid:{display:false}},
+        y:{reverse:true,ticks:{font:{size:10},color:'#888',maxTicksLimit:4,callback:v=>'#'+v.toLocaleString()},grid:{color:'rgba(0,0,0,0.04)'}}
+      }
+    }
+  });
+}
+
+function analyzeProduct(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let found = PRODUCTS.find(p=>p.name.toLowerCase().includes(q)||p.asin.toLowerCase().includes(q));
+  if(!found) found = PRODUCTS[Math.floor(Math.random()*PRODUCTS.length)];
+  history.unshift({name:found.name,roi:31.2,profit:12.5,pos:true});
+  showTab('main');
+  loadProduct(found);
+}
+
+function renderHistory(){
+  const el = document.getElementById('historyList');
+  if(!history.length){el.innerHTML='<div class="empty-state">No analyses yet</div>';return;}
+  el.innerHTML = history.slice(0,8).map(h=>`
+    <div class="history-item" onclick="sendPrompt('Analyze ${h.name} on Amazon FBA')">
+      <span class="history-icon">📦</span>
+      <span class="history-name">${h.name.length>36?h.name.slice(0,36)+'…':h.name}</span>
+      <span class="history-roi ${h.pos?'pos':'neg'}">${h.pos?'+':''}${h.roi.toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+function showTab(tab){
+  document.getElementById('mainView').style.display = tab==='main'?'block':'none';
+  document.getElementById('historyView').style.display = tab==='history'?'block':'none';
+  document.getElementById('settingsView').style.display = tab==='settings'?'block':'none';
+  if(tab==='history') renderHistory();
+}
+
+loadProduct(PRODUCTS[0]);
+</script>
